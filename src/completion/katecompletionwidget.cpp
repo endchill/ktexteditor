@@ -338,6 +338,7 @@ void KateCompletionWidget::startCompletion(KTextEditor::Range word,
 
     if (m_completionRanges.empty()) {
         m_noAutoHide = false; // Re-enable auto-hide on every clean restart of the completion
+        m_navigationEnabled = false;
     }
 
     m_lastInvocationType = invocationType;
@@ -1144,7 +1145,7 @@ void KateCompletionWidget::showDocTip(const QModelIndex &idx)
 
 bool KateCompletionWidget::handleShortcutOverride(QKeyEvent *e)
 {
-    if (!isCompletionActive() || e->modifiers() != Qt::AltModifier) {
+    if (!isCompletionActive() || !m_navigationEnabled || e->modifiers() != Qt::AltModifier) {
         return false;
     }
     switch (e->key()) {
@@ -1203,31 +1204,49 @@ QWidget *KateCompletionWidget::currentEmbeddedWidget()
 
 void KateCompletionWidget::cursorDown()
 {
+    if (!m_navigationEnabled) {
+        return;
+    }
     m_entryList->nextCompletion();
 }
 
 void KateCompletionWidget::cursorUp()
 {
+    if (!m_navigationEnabled) {
+        return;
+    }
     m_entryList->previousCompletion();
 }
 
 void KateCompletionWidget::pageDown()
 {
+    if (!m_navigationEnabled) {
+        return;
+    }
     m_entryList->pageDown();
 }
 
 void KateCompletionWidget::pageUp()
 {
+    if (!m_navigationEnabled) {
+        return;
+    }
     m_entryList->pageUp();
 }
 
 void KateCompletionWidget::top()
 {
+    if (!m_navigationEnabled) {
+        return;
+    }
     m_entryList->top();
 }
 
 void KateCompletionWidget::bottom()
 {
+    if (!m_navigationEnabled) {
+        return;
+    }
     m_entryList->bottom();
 }
 
@@ -1416,6 +1435,7 @@ void KateCompletionWidget::userInvokedCompletion()
 void KateCompletionWidget::tabCompletion(Direction direction)
 {
     m_noAutoHide = true;
+    m_navigationEnabled = true;
 
     // Not using cursorDown/Up() as we don't want to go into the argument-hint list
     if (direction == Down) {
