@@ -235,6 +235,8 @@ private:
 
     bool m_noAutoHide;
 
+    bool m_navigationEnabled = false;
+
     /**
      * is a completion edit ongoing?
      */
