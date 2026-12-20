@@ -798,7 +798,7 @@ void KTextEditor::ViewPrivate::setupActions()
     a = toggleAction = new KToggleAction(i18n("Static Word Wrap"), this);
     ac->addAction(QStringLiteral("view_static_word_wrap"), a);
     a->setWhatsThis(i18n("If this option is checked, the text lines will be wrapped at the column defined in the editing properties."));
-    connect(a, &KToggleAction::triggered, [this] {
+    connect(a, &KToggleAction::triggered, this, [this] {
         if (m_doc) {
             m_doc->setWordWrap(!m_doc->wordWrap());
         }
@@ -2980,13 +2980,13 @@ void KTextEditor::ViewPrivate::selectWord(const KTextEditor::Cursor cursor)
     setSelection(doc()->wordRangeAt(cursor));
 }
 
-void KTextEditor::ViewPrivate::selectLine(const KTextEditor::Cursor cursor)
+void KTextEditor::ViewPrivate::selectLine(const KTextEditor::Cursor cursor, bool includeNewline)
 {
-    int line = cursor.line();
-    if (line + 1 >= doc()->lines()) {
-        setSelection(KTextEditor::Range(line, 0, line, doc()->lineLength(line)));
-    } else {
+    const int line = cursor.line();
+    if (includeNewline && line + 1 < doc()->lines()) {
         setSelection(KTextEditor::Range(line, 0, line + 1, 0));
+    } else {
+        setSelection(KTextEditor::Range(line, 0, line, doc()->lineLength(line)));
     }
 }
 
@@ -5114,8 +5114,8 @@ void KTextEditor::ViewPrivate::selectionChangedForHighlights()
     clearHighlights();
     m_currentTextForHighlights = text;
 
-    // do not highlight single characters or strings with leading/trailing spaces
-    if (text.length() < 2 || text.at(0).isSpace() || text.at(text.length() - 1).isSpace()) {
+    // just do not highlight pure spaces, follow other editors like Codium
+    if (text.trimmed().isEmpty()) {
         return;
     }
 

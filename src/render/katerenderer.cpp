@@ -393,7 +393,9 @@ void KateRenderer::paintIndentMarker(QPainter &paint, uint x, int line)
     }
 
     paint.setPen(myPen);
-    paint.drawLine(x + 2, 0, x + 2, lineHeight());
+    const qreal dpr = paint.device() ? paint.device()->devicePixelRatioF() : 1.0;
+    const qreal alignedX = qRound((x + 2) * dpr) / dpr;
+    paint.drawLine(QLineF(alignedX, 0, alignedX, lineHeight()));
     paint.setPen(penBackup);
 }
 
@@ -603,7 +605,7 @@ void KateRenderer::paintTextBackground(QPainter &paint, KateLineLayout *layout, 
             for (int l = startViewLine; l <= endViewLine; ++l) {
                 auto kateLayout = layout->viewLine(l);
                 int sx = 0;
-                int width = rtl ? kateLayout.lineLayout().width() : kateLayout.lineLayout().naturalTextWidth();
+                int width = rtl ? kateLayout.lineLayout().width() : qCeil(kateLayout.lineLayout().naturalTextRect().right());
 
                 if (l == startViewLine) {
                     if (rtl) {
@@ -999,7 +1001,7 @@ void KateRenderer::paintCaret(KTextEditor::Cursor cursor, KateLineLayout *range,
     if (!color.isValid()) {
         // still no color found, fall back to default style
         color = attribute(KSyntaxHighlighting::Theme::TextStyle::Normal)->foreground().color();
-    };
+    }
 
     // Default caret width and heights (character-wide block)
     int caretWidth = spaceWidth();
@@ -1400,7 +1402,11 @@ void KateRenderer::paintSelection(QPaintDevice *d, int startLine, int xStart, in
     paint.scale(scale, scale);
 
     // clip out non selected parts of start / end line
-    {
+    if (m_view && m_view->blockSelection()) {
+        const int left = std::min(xStart, xEnd);
+        const int right = std::max(xStart, xEnd);
+        paint.setClipRect(QRect(left, 0, right - left, d->height()));
+    } else {
         QRect mainRect(0, 0, d->width(), d->height());
         QRegion main(mainRect);
         // start line

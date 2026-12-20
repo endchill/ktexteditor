@@ -117,7 +117,7 @@ KateStatusBar::KateStatusBar(KTextEditor::ViewPrivate *view)
     // show the zoom level of the text
     m_zoomLevel = new StatusBarButton(this);
     topLayout->addWidget(m_zoomLevel);
-    connect(m_zoomLevel, &StatusBarButton::clicked, [this] {
+    connect(m_zoomLevel, &StatusBarButton::clicked, this, [this] {
         m_view->renderer()->resetFontSizes();
     });
 
@@ -125,7 +125,7 @@ KateStatusBar::KateStatusBar(KTextEditor::ViewPrivate *view)
     m_inputMode = new StatusBarButton(this);
     topLayout->addWidget(m_inputMode);
     m_inputMode->setWhatsThis(i18n("Insert mode and VI input mode indicator. Click to change the mode."));
-    connect(m_inputMode, &StatusBarButton::clicked, [this] {
+    connect(m_inputMode, &StatusBarButton::clicked, this, [this] {
         m_view->currentInputMode()->toggleInsert();
     });
 
@@ -141,12 +141,11 @@ KateStatusBar::KateStatusBar(KTextEditor::ViewPrivate *view)
     m_dictionaryMenu->addAction(m_view->action(QStringLiteral("tools_spelling")));
     m_dictionaryMenu->addSeparator();
     m_dictionaryGroup = new QActionGroup(m_dictionaryMenu);
-    QMapIterator<QString, QString> i(Sonnet::Speller().preferredDictionaries());
-    while (i.hasNext()) {
-        i.next();
-        QAction *action = m_dictionaryGroup->addAction(i.key());
-        action->setData(i.value());
-        action->setToolTip(i.key());
+    const auto dictionaries = Sonnet::Speller().preferredDictionaries();
+    for (auto [description, code] : dictionaries.asKeyValueRange()) {
+        QAction *action = m_dictionaryGroup->addAction(description);
+        action->setData(code);
+        action->setToolTip(description);
         action->setCheckable(true);
         m_dictionaryMenu->addAction(action);
     }
@@ -560,7 +559,7 @@ void KateStatusBar::toggleWordCount(bool on)
     wordCountChanged(0, 0, 0, 0);
 }
 
-void KateStatusBar::wordCountChanged(int wordsInDocument, int wordsInSelection, int charsInDocument, int charsInSelection)
+void KateStatusBar::wordCountChanged(int wordsInDocument, int wordsInSelection, size_t charsInDocument, size_t charsInSelection)
 {
     if (m_wordCounter) {
         if (charsInSelection > 0) {

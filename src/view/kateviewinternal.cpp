@@ -2266,6 +2266,7 @@ void KateViewInternal::updateSelection(const KTextEditor::Cursor _newCursor, boo
             setSelection(KTextEditor::Range(m_cursor, newCursor));
         } else {
             bool doSelect = true;
+            const bool includeNewline = view()->config()->tripleClickSelectsNewline();
             switch (m_selectionMode) {
             case Word: {
                 // Restore selStartCached if needed. It gets nuked by
@@ -2320,7 +2321,7 @@ void KateViewInternal::updateSelection(const KTextEditor::Cursor _newCursor, boo
                     m_selectionCached = KTextEditor::Range(endLine(), 0, endLine(), 0);
                 }
                 if (newCursor.line() > m_selectionCached.start().line()) {
-                    if (newCursor.line() + 1 >= doc()->lines()) {
+                    if (newCursor.line() + 1 >= doc()->lines() || !includeNewline) {
                         newCursor.setColumn(doc()->line(newCursor.line()).length());
                     } else {
                         newCursor.setPosition(newCursor.line() + 1, 0);
@@ -2333,8 +2334,8 @@ void KateViewInternal::updateSelection(const KTextEditor::Cursor _newCursor, boo
                     // Grow to include entire line
                     m_selectAnchor = m_selectionCached.end();
                     if (m_selectAnchor.column() > 0) {
-                        if (m_selectAnchor.line() + 1 >= doc()->lines()) {
-                            m_selectAnchor.setColumn(doc()->line(newCursor.line()).length());
+                        if (m_selectAnchor.line() + 1 >= doc()->lines() || !includeNewline) {
+                            m_selectAnchor.setColumn(doc()->line(m_selectAnchor.line()).length());
                         } else {
                             m_selectAnchor.setPosition(m_selectAnchor.line() + 1, 0);
                         }
@@ -2358,7 +2359,6 @@ void KateViewInternal::updateSelection(const KTextEditor::Cursor _newCursor, boo
             } break;
             default: /* nothing special to do */;
             }
-
             if (doSelect) {
                 setSelection(KTextEditor::Range(m_selectAnchor, newCursor));
             } else if (m_selectionCached.isValid()) { // we have a cached selection, so we restore that
@@ -3131,7 +3131,7 @@ static bool isAcceptableInput(const QKeyEvent *e)
 
     if (c.isPrint() || (c.category() == QChar::Other_PrivateUse)) {
         return true;
-    };
+    }
 
     if (c.isHighSurrogate() && text.size() > 1 && text.at(1).isLowSurrogate()) {
         return true;
@@ -3316,10 +3316,10 @@ void KateViewInternal::mousePressEvent(QMouseEvent *e)
         return;
     }
 
-    // was an inline note clicked?
+    // was a clickable inline note clicked?
     const auto noteData = inlineNoteAt(e->globalPosition().toPoint());
     const KTextEditor::InlineNote note(noteData);
-    if (note.position().isValid()) {
+    if (note.position().isValid() && note.provider()->isClickable()) {
         note.provider()->inlineNoteActivated(noteData, e->button(), e->globalPosition().toPoint());
         return;
     }
@@ -3351,7 +3351,7 @@ void KateViewInternal::mousePressEvent(QMouseEvent *e)
             if (e->modifiers() & Qt::ShiftModifier) {
                 updateSelection(m_cursor, true);
             } else {
-                view()->selectLine(m_cursor);
+                view()->selectLine(m_cursor, view()->config()->tripleClickSelectsNewline());
                 if (view()->selection()) {
                     m_selectAnchor = view()->selectionRange().start();
                 }
@@ -3361,9 +3361,16 @@ void KateViewInternal::mousePressEvent(QMouseEvent *e)
                 QApplication::clipboard()->setText(view()->selectionText(), QClipboard::Selection);
             }
 
+            if (!view()->selection() && !view()->config()->tripleClickSelectsNewline()) {
+                // empty line with "select newline" off: the drag still
+                // needs to know which line it started on
+                const int line = m_cursor.line();
+                m_selectAnchor = KTextEditor::Cursor(line, 0);
+                m_selectionCached = KTextEditor::Range(line, 0, line, 0);
+            }
             // Keep the line at the select anchor selected during further
             // mouse selection
-            if (m_selectAnchor.line() > view()->selectionRange().start().line()) {
+            else if (m_selectAnchor.line() > view()->selectionRange().start().line()) {
                 // Preserve the last selected line
                 if (m_selectAnchor == view()->selectionRange().end() && m_selectAnchor.column() == 0) {
                     m_selectionCached.setStart(KTextEditor::Cursor(m_selectAnchor.line() - 1, 0));
@@ -3764,40 +3771,23 @@ void KateViewInternal::mouseMoveEvent(QMouseEvent *e)
 
 void KateViewInternal::updateDirty()
 {
+    // cache fixed line height + widget size
     const int h = renderer()->lineHeight();
+    const int w = width();
 
-    int currentRectStart = -1;
-    int currentRectEnd = -1;
-
-    QRegion updateRegion;
-
-    {
-        for (int i = 0; i < cache()->viewCacheLineCount(); ++i) {
-            if (cache()->viewLine(i).isDirty()) {
-                if (currentRectStart == -1) {
-                    currentRectStart = h * i;
-                    currentRectEnd = h;
-                } else {
-                    currentRectEnd += h;
-                }
-
-            } else if (currentRectStart != -1) {
-                updateRegion += QRect(0, currentRectStart, width(), currentRectEnd);
-                currentRectStart = -1;
-                currentRectEnd = -1;
-            }
+    // compute one rect, we fold the region in paintEvent to one rect anyways
+    QRect updateRect;
+    for (int i = 0; i < cache()->viewCacheLineCount(); ++i) {
+        if (cache()->viewLine(i).isDirty()) {
+            updateRect = updateRect.united(QRect(0, h * i, w, h));
         }
     }
 
-    if (currentRectStart != -1) {
-        updateRegion += QRect(0, currentRectStart, width(), currentRectEnd);
-    }
-
-    if (!updateRegion.isEmpty()) {
+    if (!updateRect.isEmpty()) {
         if (debugPainting) {
-            qCDebug(LOG_KTE) << "Update dirty region " << updateRegion;
+            qCDebug(LOG_KTE) << "Update dirty region " << updateRect;
         }
-        update(updateRegion);
+        update(updateRect);
     }
 }
 
@@ -3835,6 +3825,13 @@ void KateViewInternal::paintEvent(QPaintEvent *e)
     renderer()->setShowSpaces(doc()->config()->showSpaces());
     renderer()->updateMarkerSize();
 
+    // ensure we have no anti-aliasing effect for e.g. fills
+    paint.setRenderHint(QPainter::Antialiasing, false);
+
+    // paint once the full region with the normal background, avoid multiple small paints below
+    // important: as we allow some ARGB colors for other stuff, it is REALLY important to fill the full range once!
+    paint.fillRect(unionRect, m_view->rendererConfig()->backgroundColor());
+
     // paint line by line
     // this includes parts that span areas without real lines
     // translate to first line to paint
@@ -3845,7 +3842,6 @@ void KateViewInternal::paintEvent(QPaintEvent *e)
             if (!(z >= lineRangesSize)) {
                 cache()->viewLine(z).setDirty(false);
             }
-            paint.fillRect(0, 0, unionRect.width(), h, m_view->rendererConfig()->backgroundColor());
         }
 
         // paint text lines
@@ -3866,10 +3862,8 @@ void KateViewInternal::paintEvent(QPaintEvent *e)
                 const int thisLineTop = h * thisLine.viewLine();
                 paint.translate(QPoint(0, -thisLineTop));
 
-                // compute rect for line, fill the stuff
-                // important: as we allow some ARGB colors for other stuff, it is REALLY important to fill the full range once!
+                // compute rect for line
                 const QRectF lineRect(0, 0, unionRect.width(), h * thisLine.kateLineLayout()->viewLineCount());
-                paint.fillRect(lineRect, m_view->rendererConfig()->backgroundColor());
 
                 // THIS IS ULTRA EVIL AND ADDS STRANGE RENDERING ARTIFACTS WITH SCALING!!!!
                 // SEE BUG https://bugreports.qt.io/browse/QTBUG-66036

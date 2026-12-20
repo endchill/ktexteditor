@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: katepart4\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-11-20 01:05+0000\n"
-"PO-Revision-Date: 2026-10-19 15:19+0200\n"
+"POT-Creation-Date: 2026-12-19 00:56+0000\n"
+"PO-Revision-Date: 2026-12-14 12:46+0100\n"
 "Last-Translator: Mincho Kondarev <mkondarev@yahoo.de>\n"
 "Language-Team: Bulgarian <kde-i18n-doc@kde.org>\n"
 "Language: bg\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Lokalize 26.08.2\n"
+"X-Generator: Lokalize 26.08.3\n"
 
 #: completion/katecompletionmodel.cpp:147
 #, kde-format
@@ -103,7 +103,7 @@ msgid "Word Wrap"
 msgstr "Пренасяне на думи"
 
 #. i18n: ectx: Menu (view_menu_borders)
-#: data/katepart5ui.rc:85 dialogs/katedialogs.cpp:747
+#: data/katepart5ui.rc:85 dialogs/katedialogs.cpp:750
 #, kde-format
 msgid "Borders"
 msgstr "Граници"
@@ -306,7 +306,7 @@ msgid "Scro&llbars visibility:"
 msgstr "Показване на лентата за превъртане:"
 
 #. i18n: ectx: property (text), item, widget (QComboBox, cmbShowScrollbars)
-#: dialogs/bordersappearanceconfigwidget.ui:183 dialogs/katedialogs.cpp:755
+#: dialogs/bordersappearanceconfigwidget.ui:183 dialogs/katedialogs.cpp:758
 #, kde-format
 msgid "Always On"
 msgstr "Винаги включено"
@@ -399,6 +399,25 @@ msgstr "По номер на реда"
 msgid "Sort bookmarks menu:"
 msgstr "Сортиране на меню с отметки:"
 
+#. i18n: ectx: property (text), widget (QLabel, label_7)
+#: dialogs/bordersappearanceconfigwidget.ui:335
+#, fuzzy, kde-format
+#| msgid "Indentation Actions"
+msgid "Annotations activation:"
+msgstr "Действия при отстъп"
+
+#. i18n: ectx: property (text), item, widget (QComboBox, cmbAnnotationsActivationPolicy)
+#: dialogs/bordersappearanceconfigwidget.ui:343
+#, kde-format
+msgid "Single click"
+msgstr ""
+
+#. i18n: ectx: property (text), item, widget (QComboBox, cmbAnnotationsActivationPolicy)
+#: dialogs/bordersappearanceconfigwidget.ui:348
+#, kde-format
+msgid "Double click"
+msgstr ""
+
 #: dialogs/clipboardhistorydialog.cpp:264
 #, kde-format
 msgid "Select text to paste."
@@ -411,8 +430,8 @@ msgstr "Няма записи в историята на клипборда"
 
 #. i18n: ectx: property (title), widget (QGroupBox, gbGeneral)
 #. i18n: ectx: property (title), widget (QGroupBox, gbViInputMode)
-#: dialogs/completionconfigtab.ui:29 dialogs/katedialogs.cpp:609
-#: dialogs/katedialogs.cpp:743 dialogs/katedialogs.cpp:1026
+#: dialogs/completionconfigtab.ui:29 dialogs/katedialogs.cpp:612
+#: dialogs/katedialogs.cpp:746 dialogs/katedialogs.cpp:1032
 #: vimode/config/configwidget.ui:29
 #, kde-format
 msgid "General"
@@ -637,20 +656,36 @@ msgstr "Преместване на избрания текст чрез вла�
 msgid "Copy/cut the current line if invoked without any text selected"
 msgstr "Копиране/изрязване на текущия ред, ако няма избор на текст"
 
-#. i18n: ectx: property (text), widget (QCheckBox, chkMousePasteAtCursorPosition)
+#. i18n: ectx: property (toolTip), widget (QCheckBox, chkTripleClickSelectsNewline)
 #: dialogs/editconfigwidget.ui:187
+#, kde-format
+msgid ""
+"When enabled, selecting whole lines by triple-click or by dragging in the "
+"line number area also selects the trailing newline."
+msgstr ""
+"Когато е включено, тройното щракване върху ред или завличането с номера на "
+"реда избира и знака за нов ред в края му."
+
+#. i18n: ectx: property (text), widget (QCheckBox, chkTripleClickSelectsNewline)
+#: dialogs/editconfigwidget.ui:190
+#, kde-format
+msgid "Line selection includes the trailing newline"
+msgstr "Изборът на ред включва и знака за нов ред в края"
+
+#. i18n: ectx: property (text), widget (QCheckBox, chkMousePasteAtCursorPosition)
+#: dialogs/editconfigwidget.ui:197
 #, kde-format
 msgid "Don't move the text cursor when pasting by mouse"
 msgstr "Без преместване на текстовия курсор при поставяне с мишката"
 
 #. i18n: ectx: property (text), widget (QLabel, lblClipboardHistoryEntries)
-#: dialogs/editconfigwidget.ui:194
+#: dialogs/editconfigwidget.ui:204
 #, kde-format
 msgid "Max Clipboard History Entries:"
 msgstr "Максимален брой записи на историята на клипборда"
 
 #. i18n: ectx: property (whatsThis), widget (QSpinBox, sbClipboardHistoryEntries)
-#: dialogs/editconfigwidget.ui:204
+#: dialogs/editconfigwidget.ui:214
 #, kde-format
 msgid "This determines the number of entries to keep in the clipboard history"
 msgstr ""
@@ -658,7 +693,7 @@ msgstr ""
 "клипборда."
 
 #. i18n: ectx: property (text), widget (QLabel, lblBracketHelp)
-#: dialogs/editconfigwidget.ui:226
+#: dialogs/editconfigwidget.ui:236
 #, kde-format
 msgid ""
 "When you type these characters while text is selected, they will surround "
@@ -668,13 +703,13 @@ msgstr ""
 "избрания текст, вместо да го заменят."
 
 #. i18n: ectx: property (text), widget (QCheckBox, chkAccessibility)
-#: dialogs/editconfigwidget.ui:252
+#: dialogs/editconfigwidget.ui:262
 #, kde-format
 msgid "Enable accessibility notifications"
 msgstr "Включване на известяванията за улеснен достъп"
 
 #. i18n: ectx: property (text), widget (QLabel, label_3)
-#: dialogs/editconfigwidget.ui:259
+#: dialogs/editconfigwidget.ui:269
 #, kde-format
 msgid "Accessibility:"
 msgstr "Достъпност:"
@@ -1139,7 +1174,7 @@ msgstr "Cmd + Ctrl"
 msgid "Text Navigation"
 msgstr "Навигация на текст"
 
-#: dialogs/katedialogs.cpp:582
+#: dialogs/katedialogs.cpp:585
 #, kde-format
 msgctxt "Wrap words at (value is at 20 or larger)"
 msgid "%v character"
@@ -1147,62 +1182,62 @@ msgid_plural "%v characters"
 msgstr[0] "%v символ"
 msgstr[1] "%v символи"
 
-#: dialogs/katedialogs.cpp:587
+#: dialogs/katedialogs.cpp:590
 #, kde-format
 msgid "Feature is not active"
 msgstr "Функцията не е активна"
 
-#: dialogs/katedialogs.cpp:589
+#: dialogs/katedialogs.cpp:592
 #, kde-format
 msgid "Disable Feature"
 msgstr "Деактивиране на функцията"
 
-#: dialogs/katedialogs.cpp:591
+#: dialogs/katedialogs.cpp:594
 #, kde-format
 msgid "May be handy with Markdown"
 msgstr "Може да е полезно с Markdown"
 
-#: dialogs/katedialogs.cpp:593
+#: dialogs/katedialogs.cpp:596
 #, kde-format
 msgid "Mirror characters, similar but not exactly like auto brackets"
 msgstr "Огледални символи, подобни, но не точно като автоматичните скоби"
 
-#: dialogs/katedialogs.cpp:595
+#: dialogs/katedialogs.cpp:598
 #, kde-format
 msgid "Non letter character"
 msgstr "Небуквен знак"
 
-#: dialogs/katedialogs.cpp:712
+#: dialogs/katedialogs.cpp:715
 #, kde-format
 msgid "Editing"
 msgstr "Редактиране"
 
-#: dialogs/katedialogs.cpp:717
+#: dialogs/katedialogs.cpp:720
 #, kde-format
 msgid "Editing Options"
 msgstr "Настройки на редактирането"
 
-#: dialogs/katedialogs.cpp:751
+#: dialogs/katedialogs.cpp:754
 #, kde-format
 msgid "Statusbar"
 msgstr "Лента за състояние"
 
-#: dialogs/katedialogs.cpp:753
+#: dialogs/katedialogs.cpp:756
 #, kde-format
 msgid "Off"
 msgstr "Изключено"
 
-#: dialogs/katedialogs.cpp:754
+#: dialogs/katedialogs.cpp:757
 #, kde-format
 msgid "Follow Line Numbers"
 msgstr "Следване на номерата на редовете"
 
-#: dialogs/katedialogs.cpp:945 dialogs/katedialogs.cpp:950
+#: dialogs/katedialogs.cpp:951 dialogs/katedialogs.cpp:956
 #, kde-format
 msgid "Appearance"
 msgstr "Външен вид"
 
-#: dialogs/katedialogs.cpp:986
+#: dialogs/katedialogs.cpp:992
 #, kde-format
 msgid ""
 "%1 backs up unsaved files to \"swap files.\" Swap files allow %1 to recover "
@@ -1214,12 +1249,12 @@ msgstr ""
 "Деактивирането на Swap файлове може да доведе до загуба на данни в случай на "
 "срив."
 
-#: dialogs/katedialogs.cpp:1027
+#: dialogs/katedialogs.cpp:1033
 #, kde-format
 msgid "Advanced"
 msgstr "Допълнителни"
 
-#: dialogs/katedialogs.cpp:1092
+#: dialogs/katedialogs.cpp:1098
 #, kde-format
 msgid ""
 "You did not provide a backup suffix or prefix. Using default suffix: '~'"
@@ -1227,52 +1262,52 @@ msgstr ""
 "Няма зададена наставка и представка за резервно копие и затова ще се "
 "използва стандартната представка\"~\"."
 
-#: dialogs/katedialogs.cpp:1092
+#: dialogs/katedialogs.cpp:1098
 #, kde-format
 msgid "No Backup Suffix or Prefix"
 msgstr "Няма наставка и представка"
 
-#: dialogs/katedialogs.cpp:1227
+#: dialogs/katedialogs.cpp:1233
 #, kde-format
 msgid "Open/Save"
 msgstr "Отваряне/запис"
 
-#: dialogs/katedialogs.cpp:1232
+#: dialogs/katedialogs.cpp:1238
 #, kde-format
 msgid "File Opening & Saving"
 msgstr "Настройки на отварянето и записа на файлове"
 
-#: dialogs/katedialogs.cpp:1255
+#: dialogs/katedialogs.cpp:1261
 #, kde-format
 msgid "&Line:"
 msgstr "&Ред:"
 
-#: dialogs/katedialogs.cpp:1256
+#: dialogs/katedialogs.cpp:1262
 #, kde-format
 msgid "Go to line number from clipboard"
 msgstr "Отиване до номера на реда от клипборда"
 
-#: dialogs/katedialogs.cpp:1267
+#: dialogs/katedialogs.cpp:1273
 #, kde-format
 msgid "Go to"
 msgstr "Отиване на"
 
-#: dialogs/katedialogs.cpp:1347
+#: dialogs/katedialogs.cpp:1353
 #, kde-format
 msgid "No valid line number found in clipboard"
 msgstr "Не е намерен валиден номер на ред в клипборда"
 
-#: dialogs/katedialogs.cpp:1411
+#: dialogs/katedialogs.cpp:1417
 #, kde-format
 msgid "Dictionary:"
 msgstr "Речник:"
 
-#: dialogs/katedialogs.cpp:1463
+#: dialogs/katedialogs.cpp:1469
 #, kde-format
 msgid "Enable Auto Reload"
 msgstr "Активиране на автоматичното презареждане"
 
-#: dialogs/katedialogs.cpp:1466
+#: dialogs/katedialogs.cpp:1472
 #, kde-format
 msgid ""
 "Reloads and will automatically reload without warning about disk changes "
@@ -1281,61 +1316,61 @@ msgstr ""
 "От сега нататък презареждането и автоматично презареждане ще се извършва без "
 "предупреждение за промени в диска, докато не затворите раздела или прозореца."
 
-#: dialogs/katedialogs.cpp:1471
+#: dialogs/katedialogs.cpp:1477
 #, kde-format
 msgid "View &Difference"
 msgstr "&Преглед на разликите"
 
-#: dialogs/katedialogs.cpp:1473
+#: dialogs/katedialogs.cpp:1479
 #, kde-format
 msgid "Shows a diff of the changes."
 msgstr "Показва разликата на промените."
 
-#: dialogs/katedialogs.cpp:1478
+#: dialogs/katedialogs.cpp:1484
 #, kde-format
 msgid "&Reload"
 msgstr "&Презареждане"
 
-#: dialogs/katedialogs.cpp:1480
+#: dialogs/katedialogs.cpp:1486
 #, kde-format
 msgid "Reloads the file from disk. Unsaved changes will be lost."
 msgstr ""
 "Презареждане на файла от диска. Незапазените промени ще бъдат загубени."
 
-#: dialogs/katedialogs.cpp:1484
+#: dialogs/katedialogs.cpp:1490
 #, kde-format
 msgctxt "@action:button closes the opened file"
 msgid "&Close File"
 msgstr "&Затваряне на файла"
 
-#: dialogs/katedialogs.cpp:1486
+#: dialogs/katedialogs.cpp:1492
 #, kde-format
 msgid "Closes the file, discarding its content."
 msgstr "Затваряне на файла, отхвърляйки съдържанието му."
 
-#: dialogs/katedialogs.cpp:1490
+#: dialogs/katedialogs.cpp:1496
 #, kde-format
 msgctxt "@action"
 msgid "&Save As…"
 msgstr "&Запазване като…"
 
-#: dialogs/katedialogs.cpp:1492
+#: dialogs/katedialogs.cpp:1498
 #, kde-format
 msgid "Lets you select a location and save the file again."
 msgstr "Запис на файла под друго име или на друго място."
 
 #. i18n: ectx: property (text), widget (QPushButton, m_skipBtn)
-#: dialogs/katedialogs.cpp:1497 spellcheck/spellcheckbar.ui:143
+#: dialogs/katedialogs.cpp:1503 spellcheck/spellcheckbar.ui:143
 #, kde-format
 msgid "&Ignore"
 msgstr "&Пренебрегване"
 
-#: dialogs/katedialogs.cpp:1498
+#: dialogs/katedialogs.cpp:1504
 #, kde-format
 msgid "Ignores the changes on disk without any action."
 msgstr "Игнорира промените на диска без никакво действие."
 
-#: dialogs/katedialogs.cpp:1567 swapfile/kateswapdiffcreator.cpp:131
+#: dialogs/katedialogs.cpp:1573 swapfile/kateswapdiffcreator.cpp:131
 #, kde-format
 msgid ""
 "The diff command failed. Please make sure that diff(1) is installed and in "
@@ -1344,18 +1379,18 @@ msgstr ""
 "Командата diff не върна резултат. Моля, убедете се, че пакетът thatdiff(1) е "
 "инсталиран и програмата е включена в пътя за изпълними файлове PATH."
 
-#: dialogs/katedialogs.cpp:1569 swapfile/kateswapdiffcreator.cpp:89
+#: dialogs/katedialogs.cpp:1575 swapfile/kateswapdiffcreator.cpp:89
 #: swapfile/kateswapdiffcreator.cpp:99 swapfile/kateswapdiffcreator.cpp:133
 #, kde-format
 msgid "Error Creating Diff"
 msgstr "Грешка при изчисляване на разликите"
 
-#: dialogs/katedialogs.cpp:1576 swapfile/kateswapdiffcreator.cpp:140
+#: dialogs/katedialogs.cpp:1582 swapfile/kateswapdiffcreator.cpp:140
 #, kde-format
 msgid "The files are identical."
 msgstr "Файловете са идентични."
 
-#: dialogs/katedialogs.cpp:1576 swapfile/kateswapdiffcreator.cpp:140
+#: dialogs/katedialogs.cpp:1582 swapfile/kateswapdiffcreator.cpp:140
 #, kde-format
 msgid "Diff Output"
 msgstr "Diff резултат"
@@ -2376,7 +2411,7 @@ msgstr "Неозаглавено"
 #: document/katedocument.cpp:4826
 #, kde-format
 msgid "Save failed"
-msgstr "Грешка при запис"
+msgstr "Грешка при запазване"
 
 #: document/katedocument.cpp:5068
 #, kde-format
@@ -2408,7 +2443,7 @@ msgstr "Затваряне на другия и запазване"
 #: document/katedocument.cpp:5086
 #, kde-format
 msgid "Save File"
-msgstr "Запис на файл"
+msgstr "Запазване на файл"
 
 #: document/katedocument.cpp:5116
 #, kde-format
@@ -2897,17 +2932,17 @@ msgstr "Границата от вътрешната страна на рамк�
 msgid "The line color to use for boxes"
 msgstr "Цветът на рамката."
 
-#: printing/printpainter.cpp:269
+#: printing/printpainter.cpp:270
 #, kde-format
 msgid "(Selection of) "
 msgstr "(Маркиране на) "
 
-#: printing/printpainter.cpp:522
+#: printing/printpainter.cpp:523
 #, kde-format
 msgid "Typographical Conventions for %1"
 msgstr "Типографска конвенция за %1"
 
-#: printing/printpainter.cpp:555
+#: printing/printpainter.cpp:556
 #, kde-format
 msgid "text"
 msgstr "текст"
@@ -4859,7 +4894,7 @@ msgstr ""
 msgid "Marker Colors"
 msgstr "Цветове на маркери"
 
-#: syntax/katethemeconfig.cpp:324 view/kateviewhelpers.cpp:1535
+#: syntax/katethemeconfig.cpp:324 view/kateviewhelpers.cpp:1534
 #, kde-format
 msgid "Bookmark"
 msgstr "Отметка"
@@ -6764,7 +6799,7 @@ msgstr "Екранна снимка на селекцията"
 #: view/kateview.cpp:481
 #, kde-format
 msgid "Save the current document"
-msgstr "Запис на текущия документ."
+msgstr "Запазване на текущия документ."
 
 #: view/kateview.cpp:484
 #, kde-format
@@ -7017,7 +7052,7 @@ msgstr "Анулиране на промените и презареждане �
 #: view/kateview.cpp:667
 #, kde-format
 msgid "Save the current document to disk, with a name of your choice."
-msgstr "Запис на текущия документ под друго име или тип."
+msgstr "Запазване на текущия документ под друго име или тип."
 
 #: view/kateview.cpp:669
 #, kde-format
@@ -7999,12 +8034,12 @@ msgctxt "from line - to line"
 msgid "<center>%1<br/>&#x2014;<br/>%2</center>"
 msgstr "<center>%1<br/>&#x2014;<br/>%2</center>"
 
-#: view/kateviewhelpers.cpp:1211
+#: view/kateviewhelpers.cpp:1210
 #, kde-format
 msgid "Available Commands"
 msgstr "Налични команди"
 
-#: view/kateviewhelpers.cpp:1212
+#: view/kateviewhelpers.cpp:1211
 #, kde-format
 msgid ""
 "<p>For help on individual commands, do <code>'help &lt;command&gt;'</code></"
@@ -8013,17 +8048,17 @@ msgstr ""
 "<p>За да получите помощ за дадена команда, напишете <code>help &lt;"
 "команда&gt;</code>.</p>"
 
-#: view/kateviewhelpers.cpp:1219
+#: view/kateviewhelpers.cpp:1218
 #, kde-format
 msgid "No help for '%1'"
 msgstr "Няма помощ за „%1“."
 
-#: view/kateviewhelpers.cpp:1222
+#: view/kateviewhelpers.cpp:1221
 #, kde-format
 msgid "No such command <b>%1</b>"
 msgstr "Няма такава команда „%1“."
 
-#: view/kateviewhelpers.cpp:1228
+#: view/kateviewhelpers.cpp:1227
 #, kde-format
 msgid ""
 "<p>This is the Katepart <b>command line</b>.<br />Syntax: <code><b>command "
@@ -8036,37 +8071,37 @@ msgstr ""
 "въведете<code><b>help list</b></code><br /> За помощ за отделни команди "
 "въведете<code><b>help &lt; команда &gt;</b></code></p>"
 
-#: view/kateviewhelpers.cpp:1316 vimode/emulatedcommandbar/commandmode.cpp:212
+#: view/kateviewhelpers.cpp:1315 vimode/emulatedcommandbar/commandmode.cpp:212
 #, kde-format
 msgid "No such command: \"%1\""
 msgstr "Няма такава команда: „%1“"
 
-#: view/kateviewhelpers.cpp:1319 vimode/emulatedcommandbar/commandmode.cpp:194
+#: view/kateviewhelpers.cpp:1318 vimode/emulatedcommandbar/commandmode.cpp:194
 #, kde-format
 msgid "Error: No range allowed for command \"%1\"."
 msgstr "Грешка: Не е разрешен диапазон за команда„%1“."
 
-#: view/kateviewhelpers.cpp:1329 vimode/emulatedcommandbar/commandmode.cpp:198
+#: view/kateviewhelpers.cpp:1328 vimode/emulatedcommandbar/commandmode.cpp:198
 #, kde-format
 msgid "Success: "
 msgstr "Успех: "
 
-#: view/kateviewhelpers.cpp:1343 vimode/emulatedcommandbar/commandmode.cpp:207
+#: view/kateviewhelpers.cpp:1342 vimode/emulatedcommandbar/commandmode.cpp:207
 #, kde-format
 msgid "Command \"%1\" failed."
 msgstr "Неуспешна команда „%1“."
 
-#: view/kateviewhelpers.cpp:2644 view/kateviewhelpers.cpp:2645
+#: view/kateviewhelpers.cpp:2646 view/kateviewhelpers.cpp:2647
 #, kde-format
 msgid "Mark Type %1"
 msgstr "Маркиране на тип %1"
 
-#: view/kateviewhelpers.cpp:2668
+#: view/kateviewhelpers.cpp:2670
 #, kde-format
 msgid "Set Default Mark Type"
 msgstr "Стил по подразбиране"
 
-#: view/kateviewhelpers.cpp:2813
+#: view/kateviewhelpers.cpp:2815
 #, kde-format
 msgid "Disable Annotation Bar"
 msgstr "Деактивиране на лентата с пояснения"

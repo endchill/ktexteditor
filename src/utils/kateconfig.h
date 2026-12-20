@@ -1000,6 +1000,7 @@ public:
      */
     enum ConfigEntryTypes {
         AllowMarkMenu,
+        AnnotationsActivationPolicy,
         AutoBrackets,
         AutoCenterLines,
         AutomaticCompletionInvocation,
@@ -1040,6 +1041,7 @@ public:
         ShowWordCount,
         TextDragAndDrop,
         SmartCopyCut,
+        TripleClickSelectsNewline,
         UserSetsOfCharsToEncloseSelection,
         ViInputModeStealKeys,
         ViRelativeLineNumbers,
@@ -1147,6 +1149,16 @@ public:
     int showScrollbars() const
     {
         return value(ShowScrollbars).toInt();
+    }
+
+    enum AnnotationsActivationPolicy {
+        SingleClick = 0,
+        DoubleClick
+    };
+
+    int annotationsActivationPolicy() const
+    {
+        return value(AnnotationsActivationPolicy).toInt();
     }
 
     bool showDocWithCompletion() const
@@ -1300,6 +1312,11 @@ public:
     bool smartCopyCut() const
     {
         return value(SmartCopyCut).toBool();
+    }
+
+    bool tripleClickSelectsNewline() const
+    {
+        return value(TripleClickSelectsNewline).toBool();
     }
 
     bool mousePasteAtCursorPosition() const

@@ -6,8 +6,14 @@
 */
 #include "ontheflycheck.h"
 
+#include <algorithm>
+
 #include <QRegularExpression>
+#include <QTextBoundaryFinder>
 #include <QTimer>
+
+#include <Sonnet/GuessLanguage>
+#include <ranges>
 
 #include "katebuffer.h"
 #include "kateconfig.h"
@@ -358,8 +364,20 @@ void KateOnTheFlyChecker::performSpellCheck()
         spellCheckDone(); // (bug 225867)
         return;
     }
-    if (m_speller.language() != language) {
-        m_speller.setLanguage(language);
+    // KateSpellCheckManager splits a line wherever the highlighting does not need spell checking,
+    // so a range can be just one or two words. With automatic language detection, guess the
+    // language from the sentence around the range instead of from the range alone (bug 386611).
+    QString checkLanguage = language;
+    bool languageFromContext = false;
+    if (m_speller.testAttribute(Sonnet::Speller::AutoDetectLanguage)) {
+        const QString contextLanguage = languageFromLineContext(spellCheckRange->toRange(), language);
+        if (!contextLanguage.isEmpty()) {
+            checkLanguage = contextLanguage;
+            languageFromContext = true;
+        }
+    }
+    if (m_speller.language() != checkLanguage) {
+        m_speller.setLanguage(checkLanguage);
     }
     if (!m_backgroundChecker) {
         m_backgroundChecker = new Sonnet::BackgroundChecker(m_speller, this);
@@ -371,7 +389,52 @@ void KateOnTheFlyChecker::performSpellCheck()
         connect(m_spellCheckManager, &KateSpellCheckManager::wordIgnored, this, &KateOnTheFlyChecker::addToSession);
     }
     m_backgroundChecker->setSpeller(m_speller);
+    m_backgroundChecker->setAutoDetectLanguageDisabled(languageFromContext);
     m_backgroundChecker->setText(text); // don't call 'start()' after this!
+}
+
+QString KateOnTheFlyChecker::languageFromLineContext(KTextEditor::Range range, const QString &dictionary)
+{
+    const int line = range.start().line();
+    const KTextEditor::Range lineRange(line, 0, line, m_document->lineLength(line));
+    if (range == lineRange) {
+        // the whole line is checked at once, Sonnet detects the language for each sentence itself
+        return QString();
+    }
+
+    KateSpellCheckManager::OffsetList decToEncOffsetList;
+    KateSpellCheckManager::OffsetList encToDecOffsetList;
+    const QString lineText = KateSpellCheckManager::decodeCharacters(m_document, lineRange, decToEncOffsetList, encToDecOffsetList);
+    const int start = KateSpellCheckManager::computePositionWrtOffsets(encToDecOffsetList, range.start().column());
+    const int end = KateSpellCheckManager::computePositionWrtOffsets(encToDecOffsetList, range.end().column());
+    if (start < 0 || end > lineText.size() || start >= end) {
+        return QString();
+    }
+
+    // take the sentences of the line that the range overlaps
+    QTextBoundaryFinder finder(QTextBoundaryFinder::Sentence, lineText);
+    finder.setPosition(start);
+    const int contextStart = finder.isAtBoundary() ? start : qMax(0, finder.toPreviousBoundary());
+    finder.setPosition(end);
+    const int contextEnd = finder.isAtBoundary() ? end : finder.toNextBoundary();
+    const QString context = lineText.mid(contextStart, (contextEnd < 0 ? lineText.size() : contextEnd) - contextStart);
+
+    if (context != m_lastLanguageContext) {
+        Sonnet::GuessLanguage guess;
+        guess.setLimits(5, 0.1); // the same limits as Sonnet's own language filter
+        QString guessed = guess.identify(context, QStringList{dictionary});
+        // map a bare language code to an available dictionary, as Sonnet does
+        const QStringList available = m_speller.availableLanguages();
+        if (!guessed.isEmpty() && !available.contains(guessed)) {
+            const auto it = std::find_if(available.cbegin(), available.cend(), [&guessed](const QString &lang) {
+                return lang.startsWith(guessed);
+            });
+            guessed = it != available.cend() ? *it : QString();
+        }
+        m_lastLanguageContext = context;
+        m_lastContextLanguage = guessed;
+    }
+    return m_lastContextLanguage;
 }
 
 void KateOnTheFlyChecker::addToDictionary(const QString &word)
@@ -576,7 +639,11 @@ void KateOnTheFlyChecker::misspelling(const QString &word, int start)
     movingRange->setAttributeOnlyForViews(true);
 
     movingRange->setAttribute(KTextEditor::Attribute::Ptr(attribute));
-    m_misspelledList.push_back(SpellCheckItem(movingRange, m_currentlyCheckedItem.dictionary));
+    // with automatic language detection the background checker switches the language for each
+    // sentence, so remember the language the word was actually checked with; the spelling menu
+    // takes its suggestions from it
+    const QString dictionary = m_backgroundChecker ? m_backgroundChecker->speller().language() : m_currentlyCheckedItem.dictionary;
+    m_misspelledList.push_back(SpellCheckItem(movingRange, dictionary));
 
     if (m_backgroundChecker) {
         m_backgroundChecker->continueChecking();
@@ -727,14 +794,11 @@ void KateOnTheFlyChecker::queueSpellCheckVisibleRange(KTextEditor::ViewPrivate *
     const QList<KTextEditor::MovingRange *> highlightsList = installedMovingRanges(intersection);
     deleteMovingRanges(highlightsList);
 
-    QList<KateSpellCheckManager::RangeAndDictionary> spellCheckRanges =
+    const QList<KateSpellCheckManager::RangeAndDictionary> spellCheckRanges =
         KTextEditor::EditorPrivate::self()->spellCheckManager()->spellCheckRanges(m_document, intersection, true);
     // we queue them up in reverse
-    QListIterator<KateSpellCheckManager::RangeAndDictionary> i(spellCheckRanges);
-    i.toBack();
-    while (i.hasPrevious()) {
-        KateSpellCheckManager::RangeAndDictionary p = i.previous();
-        queueLineSpellCheck(p.range, p.dictionary);
+    for (const auto &[range, dictionary] : std::views::reverse(spellCheckRanges)) {
+        queueLineSpellCheck(range, dictionary);
     }
 }
 
@@ -747,13 +811,10 @@ void KateOnTheFlyChecker::queueLineSpellCheck(KTextEditor::DocumentPrivate *kate
     const QList<KTextEditor::MovingRange *> highlightsList = installedMovingRanges(range);
     deleteMovingRanges(highlightsList);
 
-    auto spellCheckRanges = KTextEditor::EditorPrivate::self()->spellCheckManager()->spellCheckRanges(kateDocument, range, true);
+    const auto spellCheckRanges = KTextEditor::EditorPrivate::self()->spellCheckManager()->spellCheckRanges(kateDocument, range, true);
     // we queue them up in reverse
-    QListIterator<KateSpellCheckManager::RangeAndDictionary> i(spellCheckRanges);
-    i.toBack();
-    while (i.hasPrevious()) {
-        KateSpellCheckManager::RangeAndDictionary p = i.previous();
-        queueLineSpellCheck(p.range, p.dictionary);
+    for (const auto &[range, dictionary] : std::views::reverse(spellCheckRanges)) {
+        queueLineSpellCheck(range, dictionary);
     }
 }
 

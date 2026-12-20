@@ -504,11 +504,12 @@ KateEditGeneralConfigTab::KateEditGeneralConfigTab(QWidget *parent)
     observeChanges(ui->chkShowStaticWordWrapMarker);
     observeChanges(ui->chkTextDragAndDrop);
     observeChanges(ui->chkSmartCopyCut);
+    observeChanges(ui->chkTripleClickSelectsNewline);
     observeChanges(ui->sbClipboardHistoryEntries);
     observeChanges(ui->chkStaticWordWrap);
     observeChanges(ui->cmbEncloseSelection);
     ui->lblBracketHelp->setFont(QFontDatabase::systemFont(QFontDatabase::SmallestReadableFont));
-    connect(ui->cmbEncloseSelection->lineEdit(), &QLineEdit::editingFinished, [this] {
+    connect(ui->cmbEncloseSelection->lineEdit(), &QLineEdit::editingFinished, this, [this] {
         const int index = ui->cmbEncloseSelection->currentIndex();
         const QString text = ui->cmbEncloseSelection->currentText();
         // Text removed? Remove item, but don't remove default data!
@@ -562,6 +563,7 @@ void KateEditGeneralConfigTab::apply()
     KateViewConfig::global()->setValue(KateViewConfig::MousePasteAtCursorPosition, ui->chkMousePasteAtCursorPosition->isChecked());
     KateViewConfig::global()->setValue(KateViewConfig::TextDragAndDrop, ui->chkTextDragAndDrop->isChecked());
     KateViewConfig::global()->setValue(KateViewConfig::SmartCopyCut, ui->chkSmartCopyCut->isChecked());
+    KateViewConfig::global()->setValue(KateViewConfig::TripleClickSelectsNewline, ui->chkTripleClickSelectsNewline->isChecked());
     KateViewConfig::global()->setValue(KateViewConfig::ClipboardHistoryEntries, ui->sbClipboardHistoryEntries->value());
     KateViewConfig::global()->setValue(KateViewConfig::EnableAccessibility, ui->chkAccessibility->isChecked());
 
@@ -576,6 +578,7 @@ void KateEditGeneralConfigTab::reload()
     ui->chkShowStaticWordWrapMarker->setChecked(KateRendererConfig::global()->wordWrapMarker());
     ui->chkTextDragAndDrop->setChecked(KateViewConfig::global()->textDragAndDrop());
     ui->chkSmartCopyCut->setChecked(KateViewConfig::global()->smartCopyCut());
+    ui->chkTripleClickSelectsNewline->setChecked(KateViewConfig::global()->tripleClickSelectsNewline());
     ui->chkStaticWordWrap->setChecked(KateDocumentConfig::global()->wordWrap());
     ui->sbClipboardHistoryEntries->setValue(KateViewConfig::global()->clipboardHistoryEntries());
 
@@ -806,6 +809,7 @@ KateViewDefaultsConfig::KateViewDefaultsConfig(QWidget *parent)
     observeChanges(bordersUi->rbSortBookmarksByPosition);
     observeChanges(bordersUi->spBoxMiniMapWidth);
     observeChanges(bordersUi->cmbFoldingArrowVisiblity);
+    observeChanges(bordersUi->cmbAnnotationsActivationPolicy);
 
     // statusBarUi
     observeChanges(statusBarUi->cbShowActiveDictionary);
@@ -872,6 +876,7 @@ void KateViewDefaultsConfig::apply()
     KateViewConfig::global()->setValue(KateViewConfig::ShowScrollbars, bordersUi->cmbShowScrollbars->currentIndex());
     bool showOnHoverOnly = bordersUi->cmbFoldingArrowVisiblity->currentIndex() == 0;
     KateViewConfig::global()->setValue(KateViewConfig::ShowFoldingOnHoverOnly, showOnHoverOnly);
+    KateViewConfig::global()->setValue(KateViewConfig::AnnotationsActivationPolicy, bordersUi->cmbAnnotationsActivationPolicy->currentIndex());
 
     // Statusbar stuff
     KateViewConfig::global()->setValue(KateViewConfig::ShowStatusbarDictionary, statusBarUi->cbShowActiveDictionary->isChecked());
@@ -902,6 +907,7 @@ void KateViewDefaultsConfig::reload()
     bordersUi->rbSortBookmarksByPosition->setChecked(KateViewConfig::global()->bookmarkSort() == 0);
     bordersUi->spBoxMiniMapWidth->setValue(KateViewConfig::global()->scrollBarMiniMapWidth());
     bordersUi->cmbFoldingArrowVisiblity->setCurrentIndex(KateViewConfig::global()->showFoldingOnHoverOnly() ? 0 : 1);
+    bordersUi->cmbAnnotationsActivationPolicy->setCurrentIndex(KateViewConfig::global()->annotationsActivationPolicy());
 
     textareaUi->kfontrequester->setFont(KateRendererConfig::global()->baseFont());
 
