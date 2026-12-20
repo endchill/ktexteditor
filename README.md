@@ -2,6 +2,10 @@
 
 Full text editor component
 
+## Fork
+
+This fork passes arrow keys through normally when the completion widget is open instead of using them to navigate the menu. Menu navigation uses Tab (after which arrow keys behave as usual), making movement feel more natural and less intrusive.
+
 ## Introduction
 
 KTextEditor provides a powerful text editor component that you can embed in your

@@ -199,6 +199,10 @@ private:
     KTEXTEDITOR_NO_EXPORT
     void deleteCompletionRanges();
 
+    // Let the view handle a navigation key as if no completion was active
+    KTEXTEDITOR_NO_EXPORT
+    void passKeyToView(void (KTextEditor::ViewPrivate::*action)());
+
     KTEXTEDITOR_NO_EXPORT
     void onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QList<int> &roles = QList<int>());
 
@@ -234,6 +238,11 @@ private:
     bool m_haveExactMatch;
 
     bool m_noAutoHide;
+
+    bool m_navigationEnabled = false;
+
+    // True while a navigation key is being handed back to the view
+    bool m_passingKeyToView = false;
 
     /**
      * is a completion edit ongoing?

@@ -338,6 +338,7 @@ void KateCompletionWidget::startCompletion(KTextEditor::Range word,
 
     if (m_completionRanges.empty()) {
         m_noAutoHide = false; // Re-enable auto-hide on every clean restart of the completion
+        m_navigationEnabled = false;
     }
 
     m_lastInvocationType = invocationType;
@@ -777,6 +778,9 @@ void KateCompletionWidget::cursorPositionChanged()
 
 bool KateCompletionWidget::isCompletionActive() const
 {
+    if (m_passingKeyToView) {
+        return false;
+    }
     return !m_completionRanges.empty() && ((!isHidden() && isVisible()) || (!m_argumentHintWidget->isHidden() && m_argumentHintWidget->isVisible()));
 }
 
@@ -1144,7 +1148,7 @@ void KateCompletionWidget::showDocTip(const QModelIndex &idx)
 
 bool KateCompletionWidget::handleShortcutOverride(QKeyEvent *e)
 {
-    if (!isCompletionActive() || e->modifiers() != Qt::AltModifier) {
+    if (!isCompletionActive() || !m_navigationEnabled || e->modifiers() != Qt::AltModifier) {
         return false;
     }
     switch (e->key()) {
@@ -1201,33 +1205,67 @@ QWidget *KateCompletionWidget::currentEmbeddedWidget()
     return m_docTip->currentWidget();
 }
 
+void KateCompletionWidget::passKeyToView(void (KTextEditor::ViewPrivate::*action)())
+{
+    if (m_passingKeyToView) {
+        return;
+    }
+    m_passingKeyToView = true;
+    (m_view->*action)();
+    m_passingKeyToView = false;
+}
+
 void KateCompletionWidget::cursorDown()
 {
+    if (!m_navigationEnabled) {
+        passKeyToView(&KTextEditor::ViewPrivate::down);
+        return;
+    }
     m_entryList->nextCompletion();
 }
 
 void KateCompletionWidget::cursorUp()
 {
+    if (!m_navigationEnabled) {
+        passKeyToView(&KTextEditor::ViewPrivate::up);
+        return;
+    }
     m_entryList->previousCompletion();
 }
 
 void KateCompletionWidget::pageDown()
 {
+    if (!m_navigationEnabled) {
+        passKeyToView(&KTextEditor::ViewPrivate::pageDown);
+        return;
+    }
     m_entryList->pageDown();
 }
 
 void KateCompletionWidget::pageUp()
 {
+    if (!m_navigationEnabled) {
+        passKeyToView(&KTextEditor::ViewPrivate::pageUp);
+        return;
+    }
     m_entryList->pageUp();
 }
 
 void KateCompletionWidget::top()
 {
+    if (!m_navigationEnabled) {
+        passKeyToView(&KTextEditor::ViewPrivate::top);
+        return;
+    }
     m_entryList->top();
 }
 
 void KateCompletionWidget::bottom()
 {
+    if (!m_navigationEnabled) {
+        passKeyToView(&KTextEditor::ViewPrivate::bottom);
+        return;
+    }
     m_entryList->bottom();
 }
 
@@ -1416,6 +1454,7 @@ void KateCompletionWidget::userInvokedCompletion()
 void KateCompletionWidget::tabCompletion(Direction direction)
 {
     m_noAutoHide = true;
+    m_navigationEnabled = true;
 
     // Not using cursorDown/Up() as we don't want to go into the argument-hint list
     if (direction == Down) {
